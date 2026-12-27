@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071a1b">
+  <title>Prince Run — Jungle Adventure</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell" aria-label="Prince Run endless runner game">
+    <canvas id="game" aria-label="3D endless runner fallback"></canvas>
+    <canvas id="scene3d" aria-label="Real-time 3D endless runner scene"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Prince Run home"><span class="brand-mark">♛</span><span>PRINCE<span class="brand-light">RUN</span></span></a>
+      <div class="hud" id="hud" aria-live="polite">
+        <div class="hud-item"><span class="hud-label">DISTANCE</span><strong id="distance">0 <small>m</small></strong></div>
+        <div class="hud-divider"></div>
+        <div class="hud-item coin-hud"><span class="hud-label">COINS</span><strong><i class="coin-icon"></i><span id="coins">0</span></strong></div>
+      </div>
+      <button class="sound-button" id="soundBtn" aria-label="Toggle sound">♫<span class="sound-wave"></span></button>
+    </header>
+    <section class="intro screen" id="intro">
+      <div class="eyebrow"><span></span> AN ENDLESS JUNGLE ADVENTURE <span></span></div>
+      <h1>PRINCE<br><em>RUN</em></h1>
+      <p class="intro-copy">The jungle is no place to stop.<br>Run, jump and survive.</p>
+      <button class="primary-button" id="startBtn"><span>BEGIN THE RUN</span><b>→</b></button>
+      <div class="control-hint"><span class="keycap">←</span><span class="keycap">→</span><span>CHANGE LANES</span><i></i><span class="keycap">↑</span><span>JUMP</span><i></i><span class="keycap">↓</span><span>SLIDE</span></div>
+      <div class="swipe-hint">OR SWIPE TO MOVE</div>
+    </section>
+    <section class="overlay screen hidden" id="gameover">
+      <div class="eyebrow"><span></span> THE JUNGLE CLAIMS ANOTHER <span></span></div>
+      <h2>RUN<br><em>ENDED</em></h2>
+      <p class="result-line">You ran <strong id="resultDistance">0m</strong> and collected <strong id="resultCoins">0 coins</strong>.</p>
+      <button class="primary-button" id="restartBtn"><span>RUN IT BACK</span><b>↻</b></button>
+      <div class="best-score">BEST RUN <strong id="bestScore">0m</strong></div>
+    </section>
+    <section class="pause-screen hidden" id="pauseScreen"><div class="pause-card"><div class="pause-icon">Ⅱ</div><h2>TAKE A BREATH</h2><p>The jungle can wait a moment.</p><button class="primary-button" id="resumeBtn"><span>KEEP RUNNING</span><b>→</b></button><div class="pause-note">PRESS <b>ESC</b> TO RESUME</div></div></section>
+    <div class="run-tip hidden" id="runTip">SWIPE OR USE ARROW KEYS</div>
+    <nav class="touch-controls" aria-label="Touch game controls">
+      <button data-action="left" aria-label="Move left">‹</button><button data-action="jump" aria-label="Jump">↑</button><button data-action="slide" aria-label="Slide">↓</button><button data-action="right" aria-label="Move right">›</button>
+    </nav>
+    <footer class="footer"><span>AN ENDLESS RUNNER</span><span class="footer-dot">◆</span><span>ESCAPE THE JUNGLE</span></footer>
+  </main>
+  <script src="vendor/three.min.js"></script>
+  <script src="three-scene.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
