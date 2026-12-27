@@ -26,6 +26,10 @@
       this.makeWorld();
       this.runner = this.makeRunner();
       this.scene.add(this.runner);
+      this.monster = this.makeMonster();
+      this.monster.position.set(0, 0, 8.8);
+      this.monster.visible = false;
+      this.scene.add(this.monster);
       this.resize();
       window.addEventListener('resize', () => this.resize());
     }
@@ -211,6 +215,61 @@
       return root;
     }
 
+    makeMonster() {
+      const root = new THREE.Group();
+      const fur = this.mat(0x2b2021);
+      const mane = this.mat(0x4b3030);
+      const skin = this.mat(0x6f5542);
+      const red = this.mat(0xb66b43);
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.72, 1.25, 7, 12), fur);
+      torso.position.y = 1.55;
+      torso.scale.z = 1.25;
+      torso.castShadow = true;
+      root.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12), mane);
+      head.position.set(0, 2.75, 0);
+      head.scale.set(1, 0.82, 1.08);
+      head.castShadow = true;
+      root.add(head);
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 8), skin);
+      muzzle.position.set(0, 2.45, 0.48);
+      muzzle.scale.set(1.18, 0.7, 0.8);
+      root.add(muzzle);
+      for (const side of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd26a }));
+        eye.position.set(side * 0.27, 2.82, 0.62);
+        root.add(eye);
+        const fang = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.32, 7), this.mat(0xe6d6a7));
+        fang.position.set(side * 0.22, 2.25, 0.68);
+        fang.rotation.z = side * 0.12;
+        root.add(fang);
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.72, 2.05, 0);
+        const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 1.05, 5, 8), fur);
+        limb.position.y = -0.48;
+        limb.rotation.z = side * 0.24;
+        limb.castShadow = true;
+        arm.add(limb);
+        arm.name = side < 0 ? 'leftArm' : 'rightArm';
+        root.add(arm);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, 0.82, 5, 8), fur);
+        leg.position.set(side * 0.42, 0.48, 0);
+        leg.castShadow = true;
+        root.add(leg);
+      }
+      const ears = [];
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.72, 7), red);
+        ear.position.set(side * 0.52, 3.32, 0);
+        ear.rotation.z = side * -0.18;
+        root.add(ear);
+        ears.push(ear);
+      }
+      root.userData.ears = ears;
+      root.scale.setScalar(1.05);
+      return root;
+    }
+
     makeLimb(pivot, length, material, cuffMat, radius) {
       const upper = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length * 0.55, 4, 8), material);
       upper.position.y = -length * 0.3;
@@ -326,6 +385,29 @@
       const jumpProgress = state.jump > 0 ? 1 - state.jump / 0.78 : 0;
       this.runner.position.y = state.jump > 0 ? Math.sin(jumpProgress * Math.PI) * 2.15 : 0;
       const sliding = state.slide > 0;
+      if (state.mode === 'captured') {
+        this.monster.visible = true;
+        const c = state.capture;
+        this.monster.position.set(this.laneX * (1 - c * 0.35), 0, 8.8 - c * 5.8);
+        this.monster.position.y = Math.sin(c * Math.PI * 2) * 0.12;
+        this.monster.rotation.y = Math.PI;
+        this.runner.rotation.z = -c * 1.25;
+        this.runner.position.z = 2.2 - c * 1.4;
+        this.runner.position.y = state.jump > 0 ? this.runner.position.y : -c * 0.65;
+        this.runner.scale.setScalar(1 - c * 0.42);
+        const leftArm = this.monster.getObjectByName('leftArm');
+        const rightArm = this.monster.getObjectByName('rightArm');
+        if (leftArm) leftArm.rotation.x = -0.8 - Math.sin(c * 18) * 0.35;
+        if (rightArm) rightArm.rotation.x = -0.8 + Math.sin(c * 18) * 0.35;
+        this.camera.position.z += (7.2 - this.camera.position.z) * Math.min(1, dt * 3);
+        this.camera.position.y += (5.2 - this.camera.position.y) * Math.min(1, dt * 3);
+      } else {
+        this.monster.visible = false;
+        this.runner.scale.setScalar(1);
+        this.runner.rotation.z = (state.lane * 2.35 - this.laneX) * 0.045;
+        this.camera.position.z += (10.5 - this.camera.position.z) * Math.min(1, dt * 2);
+        this.camera.position.y += (6.3 - this.camera.position.y) * Math.min(1, dt * 2);
+      }
       this.runner.scale.y = sliding ? 0.49 : 1;
       this.runner.position.y += sliding ? 0.02 : 0;
       const run = state.mode === 'running' ? this.clock * 12 : 0;
