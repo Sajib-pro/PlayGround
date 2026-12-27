@@ -188,6 +188,7 @@
       const gold = this.mat(0xd4ad6d, 0.46, { metalness: 0.25 });
       const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.39, 0.66, 5, 10), cloth);
       torso.position.y = 1.27;
+      torso.scale.set(1, 1, 0.82);
       torso.castShadow = true;
       root.add(torso);
       const sash = this.box(root, [0.76, 0.12, 0.62], gold, [0, 1.06, 0]);
@@ -198,6 +199,19 @@
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), dark);
       hair.position.set(0, 2.12, -0.015);
       root.add(hair);
+      // Prince-style cloth tassels and leather shoulder guards.
+      for (const side of [-1, 1]) {
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), gold);
+        shoulder.position.set(side * 0.43, 1.62, 0);
+        shoulder.scale.set(1.15, 0.55, 0.9);
+        root.add(shoulder);
+      }
+      for (let i = 0; i < 3; i++) {
+        const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 6), gold);
+        tassel.position.set(-0.28 + i * 0.28, 0.78, 0.34);
+        tassel.rotation.z = (i - 1) * 0.12;
+        root.add(tassel);
+      }
       this.limbs = { arms: [], legs: [] };
       for (const side of [-1, 1]) {
         const arm = new THREE.Group();
@@ -221,20 +235,29 @@
       const mane = this.mat(0x4b3030);
       const skin = this.mat(0x6f5542);
       const red = this.mat(0xb66b43);
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.72, 1.25, 7, 12), fur);
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.82, 1.32, 7, 12), fur);
       torso.position.y = 1.55;
-      torso.scale.z = 1.25;
+      torso.scale.set(1.12, 1, 1.28);
       torso.castShadow = true;
       root.add(torso);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12), mane);
-      head.position.set(0, 2.75, 0);
-      head.scale.set(1, 0.82, 1.08);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.82, 16, 12), mane);
+      head.position.set(0, 2.82, -0.02);
+      head.scale.set(1.12, 0.88, 1.12);
       head.castShadow = true;
       root.add(head);
       const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 8), skin);
       muzzle.position.set(0, 2.45, 0.48);
       muzzle.scale.set(1.18, 0.7, 0.8);
       root.add(muzzle);
+      // Jagged mane ridge around the demon-monkey head.
+      for (let i = -3; i <= 3; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.62, 7), mane);
+        const a = i * 0.24;
+        spike.position.set(Math.sin(a) * 0.82, 3.32 + Math.cos(a) * 0.08, -0.48 + i * 0.025);
+        spike.rotation.z = -Math.sin(a) * 0.42;
+        spike.castShadow = true;
+        root.add(spike);
+      }
       for (const side of [-1, 1]) {
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd26a }));
         eye.position.set(side * 0.27, 2.82, 0.62);
@@ -245,7 +268,7 @@
         root.add(fang);
         const arm = new THREE.Group();
         arm.position.set(side * 0.72, 2.05, 0);
-        const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 1.05, 5, 8), fur);
+        const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, 1.22, 5, 8), fur);
         limb.position.y = -0.48;
         limb.rotation.z = side * 0.24;
         limb.castShadow = true;
@@ -402,7 +425,19 @@
         this.camera.position.z += (7.2 - this.camera.position.z) * Math.min(1, dt * 3);
         this.camera.position.y += (5.2 - this.camera.position.y) * Math.min(1, dt * 3);
       } else {
-        this.monster.visible = false;
+        this.monster.visible = state.mode === 'running' || state.mode === 'paused';
+        if (this.monster.visible) {
+          const chaseBob = Math.sin(this.clock * 10) * 0.12;
+          this.monster.position.set(this.laneX * 0.72, chaseBob, 7.25);
+          this.monster.rotation.y = Math.PI;
+          this.monster.scale.setScalar(0.88);
+          const leftArm = this.monster.getObjectByName('leftArm');
+          const rightArm = this.monster.getObjectByName('rightArm');
+          if (leftArm) leftArm.rotation.x = -0.48 + Math.sin(this.clock * 10) * 0.34;
+          if (rightArm) rightArm.rotation.x = -0.48 - Math.sin(this.clock * 10) * 0.34;
+        } else {
+          this.monster.visible = false;
+        }
         this.runner.scale.setScalar(1);
         this.runner.rotation.z = (state.lane * 2.35 - this.laneX) * 0.045;
         this.camera.position.z += (10.5 - this.camera.position.z) * Math.min(1, dt * 2);
